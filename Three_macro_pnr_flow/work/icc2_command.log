@@ -1,0 +1,1371 @@
+#@ # 
+#@ # Running icc2_shell Version T-2022.03-SP4 for linux64 -- Aug 31, 2022
+#@ # Date:   Thu Feb 27 17:22:56 2025
+#@ # Run by: AMuthuKKumar@mavenserver-RH3
+#@ 
+
+gui_set_pref_value -category {SelectByNamePalette} -key {ObjectType} -value {Logical Cells}
+set tech ../../ref/tech/saed32nm_1p9m.tf
+set refe "../../ref/CLIBs/saed32_1p9m_tech.ndm ../../ref/CLIBs/saed32_hvt.ndm  \
+../../ref/CLIBs/saed32_lvt.ndm ../../ref/CLIBs/saed32_rvt.ndm  \
+../../ref/CLIBs/saed32_sram_lp.ndm ../../../Macro/ALU_Macro/Library_manager/work/alu_workspace.ndm \
+../../../Macro/Machine_Counter/Library_manager/work/MC_workspace.ndm \
+ ../../../Macro/LU_Macro/Library_Manager/work/LU_workspace.ndm "
+create_lib -technology $tech -ref_libs $refe RISC_V1.dlib
+read_verilog ../Inputs/risc.v 
+link_block
+win_set_filter -visible -class cell -filter {clock_margin hard_macro_margin hard_margin route_blockage_margin soft_margin}
+win_set_filter -visible -class pseudo_bump -filter {deleted}
+win_set_filter -visible -class pseudo_tsv -filter {deleted}
+win_set_filter -visible -class placement_blockage -filter {wiring} -layer {0-82}
+win_set_filter -expand_cell_types {soft_macro  }
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_filter -class cell -filter {array clock_margin hard_macro_margin hard_margin route_blockage_margin soft_margin}
+win_set_filter -class pseudo_bump -filter {deleted}
+win_set_filter -class pseudo_tsv -filter {deleted}
+win_set_filter -class placement_blockage -filter {wiring} -layer {0-82}
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape edit_group shape via placement_blockage }
+read_sdc ../Inputs/risc.sdc
+create_clock [get_ports ms_riscv32_mp_clk_in]  -name clk  -period 5  -waveform {0 2.5}
+current_design
+read_parasitic_tech -layermap ../../ref/tech/saed32nm_tf_itf_tluplus.map -tlup ../../ref/tech/saed32nm_1p9m_Cmax.lv.nxtgrd -name maxTLU
+read_parasitic_tech -layermap ../../ref/tech/saed32nm_tf_itf_tluplus.map -tlup ../../ref/tech/saed32nm_1p9m_Cmin.lv.nxtgrd -name minTLU
+report_lib -parasitic_tech RISC_V1.dlib
+get_site_defs
+set_attribute [get_site_defs unit] symmetry Y
+set_attribute [get_site_defs unit] is_default true
+set_attribute [get_layers {M1 M3 M5 M7 M9}] routing_direction horizontal
+set_attribute [get_layers {M2 M4 M6 M8}] routing_direction vertical
+get_attribute [get_layers M?] routing_direction
+
+report_ignored_layers
+set_ignored_layers -max_routing_layer M6
+report_ignored_layers
+load_upf ../Inputs/risc.upf
+commit_upf
+check_mv_design
+set corner default
+set_process_number 0.99 -corner default
+set_temperature 125 -corner default
+set_voltage 0.95 -object_list VDD -corner default
+set_voltage 0 -object_list VSS -corner default
+current_mode
+current_corner
+set_scenario_status default -active true -setup true -hold true -max_transition true -max_capacitance true -min_capacitance true -leakage_power true  \
+-dynamic_power true
+report_scenarios
+report_parasitic_parameters
+set_parasitic_parameters -corners default -early_spec minTLU -late_spec maxTLU
+
+report_pvt
+report_parasitic_parameters
+initialize_floorplan -core_utilization 0.6 -side_ratio {1 1} -core_offset {10}
+place_pins -self
+win_select_objects -slct_targets global -at {-68.927 48.851} -radius 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {-30.614 58.430} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {234.601 72.301} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {-64.095 150.030} -scale 0.3327
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {199.070 231.874} -scale 0.3327
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {-19.089 190.952} -scale 0.3327
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {245.073 136.723} -scale 0.3327
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+change_selection 
+win_select_objects -slct_targets global -at {245.457 135.724} -radius 0.3327
+create_keepout_margin LU -type hard -outer {2 2 2 2}
+win_select_objects -slct_targets global -at {216.430 26.915} -radius 0.6909
+create_keepout_margin CSRF/MC -type hard -outer {2 2 2 2}
+win_select_objects -slct_targets global -at {199.157 219.674} -radius 0.6909
+create_keepout_margin ALU -type hard -outer {2 2 2 2}
+change_selection 
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showMargin -value true
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting selectMargin -value true
+win_set_filter -visible -class cell -filter {}
+win_set_filter -class cell -filter {array}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {204.651 62.723} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {207.293 60.742} -scale 0.3303
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {215.181 54.546} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {214.183 52.383} -scale 0.1663
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting selectDieArea -value true
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting selectCoreArea -value true
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+win_select_objects -slct_targets global -at {265.252 12.626} -radius 0.1663
+win_select_objects -slct_targets global -at {155.462 10.630} -radius 0.1663
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value true
+win_set_select_class -visible {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+win_select_objects -slct_targets global -at {139.492 40.240} -radius 0.1663
+win_select_objects -slct_targets global -at {213.518 42.402} -radius 0.1663
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value false
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{243.793 135.392} {246.288 130.900}} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {246.787 131.233} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {246.455 129.902} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {213.018 231.708} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {216.512 234.536} -scale 0.1663
+gui_zoom -window [gui_get_current_window -view] -full
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {334.451 151.899} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+win_select_objects -slct_targets global -at {228.761 204.744} -radius 0.3303
+set_fixed_objects [get_selection]
+win_select_objects -slct_targets global -at {250.890 129.440} -radius 0.3303
+set_fixed_objects [get_selection]
+win_select_objects -slct_targets global -at {216.541 73.623} -radius 0.3303
+set_fixed_objects [get_selection]
+change_selection 
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+create_pg_ring_pattern ring_pattern -horizontal_layer M5 -horizontal_width {2} -horizontal_spacing {1.5} -vertical_layer M6 -vertical_width {2} -vertical_spacing {1.5} -corner_bridge true
+set_pg_strategy core_ring -pattern {{name: ring_pattern} {nets: {VDD VSS}} {offset: {2 2}}} -core -extension {{{side:1} {direction:B } {nets:VDD} {stop:design_boundary_and_generate_pin}}\
+									{{side:2} {direction:L} {nets:VSS} {stop:design_boundary_and_generate_pin}}}
+
+compile_pg -strategies core_ring
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {-0.123 140.669}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {-0.123 140.669}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {-0.123 140.669}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {-0.123 140.669}
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -full
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {5.161 1.621}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {5.082 1.647}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {7.328 -0.349}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {7.328 -0.183}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {7.328 -0.183}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {7.328 -0.183}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {7.390 -0.043}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {7.390 -0.043}
+gui_zoom -window [gui_get_current_window -view] -full
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {269.386 1.621}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {269.386 1.621}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {269.386 1.621}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+create_pg_mesh_pattern mesh_pattern -layers {{{horizontal_layer: M5} {width: 0.16} {pitch: 12} {spacing:interleaving} {offset:4}} \
+				{{vertical_layer: M6} {width: 0.26} {pitch:12} {spacing:interleaving} {offset: 4}}} \
+			 -via_rule {{intersection : all} {via_master: default}} 
+
+set_pg_strategy M5M6_mesh -pattern {{name: mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:first_target}}
+
+compile_pg -strategies M5M6_mesh
+gui_zoom -window [gui_get_current_window -view] -full
+create_pg_mesh_pattern low_mesh_pattern -layer {{vertical_layer: M2} {width: 0.096} {pitch:15} {spacing:interleaving} {offset:5} {trim:true}}\
+				-via_rule {{intersection : all} {via_master: default}}
+
+set_pg_strategy M2_low_mesh -pattern {{name:low_mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:outermost_ring}}
+
+compile_pg -strategies M2_low_mesh
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+create_pg_ring_pattern ring_pattern -horizontal_layer M5 -horizontal_width {2} -horizontal_spacing {1.5} -vertical_layer M6 -vertical_width {2} -vertical_spacing {1.5} -corner_bridge true
+set_pg_strategy core_ring -pattern {{name: ring_pattern} {nets: {VDD VSS}} {offset: {2 2}}} -core -extension {{{side:1} {direction:B } {nets:VDD} {stop:design_boundary_and_generate_pin}}\
+									{{side:2} {direction:L} {nets:VSS} {stop:design_boundary_and_generate_pin}}}
+
+compile_pg -strategies core_ring
+set macros [get_cells -hierarchical -physical_context -filter "is_hard_macro  && !is_physical_only"] 
+
+
+create_pg_ring_pattern P_HM_ring -horizontal_layer M5 -horizontal_width {1} -vertical_layer M6 -vertical_width {1} -corner_bridge false
+set_pg_strategy S_HM_ring_top  -macros $macros  -pattern { {pattern: P_HM_ring} {nets: {VSS VDD}}  {offset: {0.3 0.3}} }
+
+set_pg_strategy_via_rule S_ring_vias -via_rule { \
+	{{{strategies: {S_HM_ring_top }} {layers: {M5}}} {existing: {strap }}{via_master: {default}}} \
+	{{{strategies: {S_HM_ring_top }} {layers: {M6}}} {existing: {strap }}{via_master: {default}}} \
+}
+
+compile_pg -strategies {S_HM_ring_top} -via_rule S_ring_vias
+create_pg_mesh_pattern mesh_pattern -layers {{{horizontal_layer: M5} {width: 0.16} {pitch: 12} {spacing:interleaving} {offset:4}} \
+				{{vertical_layer: M6} {width: 0.26} {pitch:12} {spacing:interleaving} {offset: 4}}} \
+			 -via_rule {{intersection : all} {via_master: default}} 
+
+set_pg_strategy M5M6_mesh -pattern {{name: mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:first_target}}
+
+compile_pg -strategies M5M6_mesh
+create_pg_mesh_pattern low_mesh_pattern -layer {{vertical_layer: M2} {width: 0.096} {pitch:15} {spacing:interleaving} {offset:5} {trim:true}}\
+				-via_rule {{intersection : all} {via_master: default}}
+
+set_pg_strategy M2_low_mesh -pattern {{name:low_mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:outermost_ring}}
+
+compile_pg -strategies M2_low_mesh 
+create_pg_macro_conn_pattern macro_connect_pattern -pin_conn_type scattered_pin -layers {M5 M6} 
+
+set_pg_strategy macro_connect -pattern {{name: macro_connect_pattern} {nets: VSS VDD}} -macros "$macros"
+
+compile_pg -strategies macro_connect
+create_pg_std_cell_conn_pattern std_rail_conn1  -layers M1
+#-rail_width 0.0325
+set_pg_strategy std_rail_1 -pattern {{name : std_rail_conn1} {nets:VDD VSS}} -core \
+					-blockage {{macros_with_keepout : ALU CSRF/MC LU}}
+
+compile_pg -strategies std_rail_1
+check_pg_drc
+check_pg_missing_vias
+check_pg_connectivity
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {237.348 124.155}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {231.982 114.764}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {231.982 114.764}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {231.982 114.764}
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_zoom -window [gui_get_current_window -view] -full
+check_pg_missing_vias
+gui_show_error_data
+gui_set_error_browser_option -show_mode all
+gui_set_error_browser_option -view_mode zoom
+gui_set_error_browser_option -zoom_factor 1.000000
+gui_set_error_browser_option -grouping type
+gui_error_browser -show
+gui_open_error_data -name {msrv32_top_missingVia.err}
+gui_set_current_errors -data_name {msrv32_top_missingVia.err} -group {default}
+gui_set_selected_errors -replace [gui_get_errors -data_name {msrv32_top_missingVia.err} -id {0}] -force
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value true
+gui_set_selected_errors -replace [gui_get_errors -data_name {msrv32_top_missingVia.err} -id {0 1 2 3 4 5 6 7 8 9 10 11}] -force
+win_set_select_class -visible {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.057 181.754}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.057 181.754}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.057 181.754}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.130 180.345}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.930 180.439}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.930 180.439}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.015 180.508}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.015 180.509}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.018 180.510}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.018 180.510}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.018 180.510}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.018 180.510}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.014 180.507}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.025 180.502}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.011 180.522}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.034 180.522}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.034 180.522}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.029 180.217}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.029 180.217}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.030 180.218}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.030 180.218}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.031 180.218}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.031 180.218}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.031 180.218}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.031 180.218}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.040 180.222}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.040 180.222}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {198.560 179.643}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {198.560 179.643}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {198.514 179.666}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {198.497 179.652}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {198.497 179.652}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {198.879 179.079}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {216.459 261.628}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {216.459 261.628}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {216.459 261.628}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {216.459 261.628}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {216.459 261.628}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {216.459 261.628}
+win_select_objects -slct_targets global -at {213.666 261.771} -radius 0.0239
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {220.819 260.624}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {220.855 260.600}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {220.878 260.624}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {220.877 260.671}
+gui_zoom -window [gui_get_current_window -view] -full
+change_selection 
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {222.486 261.222}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {222.500 261.152}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {198.462 257.658}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {198.464 257.658}
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+win_select_objects -slct_targets global -at {207.887 260.840} -radius 0.0208
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+win_select_objects -slct_targets global -at {202.254 257.637} -radius 0.0104
+win_select_objects -slct_targets global -at {198.251 257.907} -radius 0.0104
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+win_select_objects -slct_targets global -at {176.880 260.797} -radius 0.0208
+win_select_objects -slct_targets global -at {177.484 262.253} -radius 0.0208
+win_select_objects -slct_targets global -at {192.249 261.962} -radius 0.0208
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.952 260.797}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.952 260.797}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.952 260.797}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.990 260.735}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.990 260.735}
+win_select_objects -slct_targets global -at {195.113 260.768} -radius 0.0007
+gui_zoom -window [gui_get_current_window -view] -full
+win_select_objects -within {{-83.354 128.119} {-82.693 132.082}} -slct_targets global -slct_targets_operation clear
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {225.789 178.321}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {225.827 178.310}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {225.827 178.310}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {224.954 180.140}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {224.956 180.139}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {224.956 180.139}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {224.987 180.344}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {224.987 180.344}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.986 180.344}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.986 180.343}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.985 180.342}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.980 180.339}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.973 180.338}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.973 180.338}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {224.934 180.399}
+create_pg_vias -nets {VDD VSS} -from_layers M1 -to_layers M6 -drc no_check
+check_pg_drc
+gui_set_selected_errors -replace [gui_get_errors -data_name {msrv32_top_missingVia.err} -id {11 10 9 8 7 6 1 0 2 3 4 5}] -force
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+gui_show_error_data
+gui_error_browser -show
+gui_error_browser -hide
+gui_zoom -window [gui_get_current_window -view] -full
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value false
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+win_select_objects -slct_targets global -at {223.477 214.322} -radius 0.3303
+set_fixed_objects [get_selection] -unfix
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {213.568 224.561} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {43.143 225.882} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {239.660 134.724} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {248.578 130.431} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {-38.766 130.101} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+win_select_objects -slct_targets global -at {240.651 130.431} -radius 0.3303
+set_fixed_objects [get_selection] -unfix
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {247.257 132.412} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {29.272 166.431} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {235.036 57.439} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+change_selection 
+win_select_objects -slct_targets global -at {192.761 74.613} -radius 0.3303
+change_selection 
+create_pg_ring_pattern ring_pattern -horizontal_layer M5 -horizontal_width {2} -horizontal_spacing {1.5} -vertical_layer M6 -vertical_width {2} -vertical_spacing {1.5} -corner_bridge true
+set_pg_strategy core_ring -pattern {{name: ring_pattern} {nets: {VDD VSS}} {offset: {2 2}}} -core -extension {{{side:1} {direction:B } {nets:VDD} {stop:design_boundary_and_generate_pin}}\
+									{{side:2} {direction:L} {nets:VSS} {stop:design_boundary_and_generate_pin}}}
+
+compile_pg -strategies core_ring
+set macros [get_cells -hierarchical -physical_context -filter "is_hard_macro  && !is_physical_only"] 
+
+
+create_pg_ring_pattern P_HM_ring -horizontal_layer M5 -horizontal_width {1} -vertical_layer M6 -vertical_width {1} -corner_bridge false
+set_pg_strategy S_HM_ring_top  -macros $macros  -pattern { {pattern: P_HM_ring} {nets: {VSS VDD}}  {offset: {0.3 0.3}} }
+
+set_pg_strategy_via_rule S_ring_vias -via_rule { \
+	{{{strategies: {S_HM_ring_top }} {layers: {M5}}} {existing: {strap }}{via_master: {default}}} \
+	{{{strategies: {S_HM_ring_top }} {layers: {M6}}} {existing: {strap }}{via_master: {default}}} \
+}
+
+compile_pg -strategies {S_HM_ring_top} -via_rule S_ring_vias
+create_pg_mesh_pattern mesh_pattern -layers {{{horizontal_layer: M5} {width: 0.16} {pitch: 12} {spacing:interleaving} {offset:4}} \
+				{{vertical_layer: M6} {width: 0.26} {pitch:12} {spacing:interleaving} {offset: 4}}} \
+			 -via_rule {{intersection : all} {via_master: default}} 
+
+set_pg_strategy M5M6_mesh -pattern {{name: mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:first_target}}
+
+compile_pg -strategies M5M6_mesh
+
+##################lower mesh connection ##############################
+#pitch25
+create_pg_mesh_pattern low_mesh_pattern -layer {{vertical_layer: M2} {width: 0.096} {pitch:15} {spacing:interleaving} {offset:5} {trim:true}}\
+				-via_rule {{intersection : all} {via_master: default}}
+
+set_pg_strategy M2_low_mesh -pattern {{name:low_mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:outermost_ring}}
+
+compile_pg -strategies M2_low_mesh 
+create_pg_macro_conn_pattern macro_connect_pattern -pin_conn_type scattered_pin -layers {M5 M6} 
+
+set_pg_strategy macro_connect -pattern {{name: macro_connect_pattern} {nets: VSS VDD}} -macros "$macros"
+
+compile_pg -strategies macro_connect
+create_pg_std_cell_conn_pattern std_rail_conn1  -layers M1
+#-rail_width 0.0325
+set_pg_strategy std_rail_1 -pattern {{name : std_rail_conn1} {nets:VDD VSS}} -core \
+					-blockage {{macros_with_keepout : ALU CSRF/MC LU}}
+
+compile_pg -strategies std_rail_1
+check_pg_drc
+check_pg_missing_vias
+win_set_select_class -visible {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+gui_show_error_data
+gui_error_browser -show
+gui_error_browser -hide
+win_select_objects -slct_targets global -at {89.969 180.550} -radius 0.0001
+gui_zoom -window [gui_get_current_window -view] -full
+win_select_objects -slct_targets global -at {77.162 96.742} -radius 0.3303
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value false
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+win_select_objects -slct_targets global -at {60.979 133.403} -radius 0.3303
+win_select_objects -slct_targets global -at {51.731 202.762} -radius 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {50.410 224.230} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {53.052 55.127} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {27.951 159.826} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {108.869 20.447} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+create_pg_ring_pattern ring_pattern -horizontal_layer M5 -horizontal_width {2} -horizontal_spacing {1.5} -vertical_layer M6 -vertical_width {2} -vertical_spacing {1.5} -corner_bridge true
+set_pg_strategy core_ring -pattern {{name: ring_pattern} {nets: {VDD VSS}} {offset: {2 2}}} -core -extension {{{side:1} {direction:B } {nets:VDD} {stop:design_boundary_and_generate_pin}}\
+									{{side:2} {direction:L} {nets:VSS} {stop:design_boundary_and_generate_pin}}}
+
+compile_pg -strategies core_ring
+set macros [get_cells -hierarchical -physical_context -filter "is_hard_macro  && !is_physical_only"] 
+
+
+create_pg_ring_pattern P_HM_ring -horizontal_layer M5 -horizontal_width {1} -vertical_layer M6 -vertical_width {1} -corner_bridge false
+set_pg_strategy S_HM_ring_top  -macros $macros  -pattern { {pattern: P_HM_ring} {nets: {VSS VDD}}  {offset: {0.3 0.3}} }
+
+set_pg_strategy_via_rule S_ring_vias -via_rule { \
+	{{{strategies: {S_HM_ring_top }} {layers: {M5}}} {existing: {strap }}{via_master: {default}}} \
+	{{{strategies: {S_HM_ring_top }} {layers: {M6}}} {existing: {strap }}{via_master: {default}}} \
+}
+
+compile_pg -strategies {S_HM_ring_top} -via_rule S_ring_vias
+
+change_selection 
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {60.979 88.815}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {60.979 88.815}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {60.976 88.813}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {60.976 88.813}
+create_pg_mesh_pattern mesh_pattern -layers {{{horizontal_layer: M5} {width: 0.16} {pitch: 12} {spacing:interleaving} {offset:4}} \
+				{{vertical_layer: M6} {width: 0.26} {pitch:12} {spacing:interleaving} {offset: 4}}} \
+			 -via_rule {{intersection : all} {via_master: default}} 
+
+set_pg_strategy M5M6_mesh -pattern {{name: mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:first_target}}
+
+compile_pg -strategies M5M6_mesh
+create_pg_macro_conn_pattern macro_connect_pattern -pin_conn_type scattered_pin -layers {M5 M6} 
+
+set_pg_strategy macro_connect -pattern {{name: macro_connect_pattern} {nets: VSS VDD}} -macros "$macros"
+
+compile_pg -strategies macro_connect
+create_pg_mesh_pattern low_mesh_pattern -layer {{vertical_layer: M2} {width: 0.096} {pitch:15} {spacing:interleaving} {offset:5} {trim:true}}\
+				-via_rule {{intersection : all} {via_master: default}}
+
+set_pg_strategy M2_low_mesh -pattern {{name:low_mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:outermost_ring}}
+
+compile_pg -strategies M2_low_mesh 
+create_pg_std_cell_conn_pattern std_rail_conn1  -layers M1
+#-rail_width 0.0325
+set_pg_strategy std_rail_1 -pattern {{name : std_rail_conn1} {nets:VDD VSS}} -core \
+					-blockage {{macros_with_keepout : ALU CSRF/MC LU}}
+
+compile_pg -strategies std_rail_1
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {145.314 40.240}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {145.314 40.240}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {159.788 50.552}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {159.788 50.636}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {159.955 50.260}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {159.957 50.257}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {159.957 50.257}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {159.967 50.244}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {159.968 50.284}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {92.083 36.913}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {92.083 36.913}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {92.083 36.913}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {92.105 36.908}
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_zoom -window [gui_get_current_window -view] -full
+check_pg_drc
+check_pg_missing_vias
+check_pg_connectivity -check_std_cell_pins none
+win_set_select_class -visible {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {33.896 10.209}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {33.860 10.131}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {33.860 10.129}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {40.099 10.877}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {47.273 10.791}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {47.253 10.790}
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {170.359 10.201}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {170.359 10.201}
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {162.374 9.868}
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+win_select_objects -slct_targets global -at {129.447 18.372} -radius 0.0416
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value false
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+win_select_objects -slct_targets global -at {130.736 13.464} -radius 0.0416
+gui_zoom -window [gui_get_current_window -view] -full
+gui_show_error_data
+gui_error_browser -show
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value true
+gui_error_browser -hide
+win_set_select_class -visible {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell pin port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+gui_zoom -window [gui_get_current_window -view] -full
+change_selection 
+win_select_objects -slct_targets global -at {42.813 53.475} -radius 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {61.309 64.044} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {232.064 237.772} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {103.254 23.090} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {136.283 21.768} -scale 0.3303
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {136.283 21.768}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {136.331 21.775}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {136.331 21.776}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {138.952 15.744} -scale 0.0416
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {138.952 15.744} -scale 0.0416
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {144.775 19.819} -scale 0.0416
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {144.816 19.819} -scale 0.0416
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {143.444 20.193} -scale 0.0416
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {144.359 19.653} -scale 0.0416
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {227.325 225.886} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {205.034 221.561} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {181.412 230.876} -scale 0.1663
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {202.705 232.872} -scale 0.1663
+gui_zoom -window [gui_get_current_window -view] -full
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {-49.665 79.898} -scale 0.3303
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+create_pg_ring_pattern ring_pattern -horizontal_layer M5 -horizontal_width {2} -horizontal_spacing {1.5} -vertical_layer M6 -vertical_width {2} -vertical_spacing {1.5} -corner_bridge true
+set_pg_strategy core_ring -pattern {{name: ring_pattern} {nets: {VDD VSS}} {offset: {2 2}}} -core -extension {{{side:1} {direction:B } {nets:VDD} {stop:design_boundary_and_generate_pin}}\
+									{{side:2} {direction:L} {nets:VSS} {stop:design_boundary_and_generate_pin}}}
+
+compile_pg -strategies core_ring
+set macros [get_cells -hierarchical -physical_context -filter "is_hard_macro  && !is_physical_only"] 
+
+
+create_pg_ring_pattern P_HM_ring -horizontal_layer M5 -horizontal_width {1} -vertical_layer M6 -vertical_width {1} -corner_bridge false
+set_pg_strategy S_HM_ring_top  -macros $macros  -pattern { {pattern: P_HM_ring} {nets: {VSS VDD}}  {offset: {0.3 0.3}} }
+
+set_pg_strategy_via_rule S_ring_vias -via_rule { \
+	{{{strategies: {S_HM_ring_top }} {layers: {M5}}} {existing: {strap }}{via_master: {default}}} \
+	{{{strategies: {S_HM_ring_top }} {layers: {M6}}} {existing: {strap }}{via_master: {default}}} \
+}
+
+compile_pg -strategies {S_HM_ring_top} -via_rule S_ring_vias
+create_pg_mesh_pattern mesh_pattern -layers {{{horizontal_layer: M5} {width: 0.16} {pitch: 12} {spacing:interleaving} {offset:4}} \
+				{{vertical_layer: M6} {width: 0.26} {pitch:12} {spacing:interleaving} {offset: 4}}} \
+			 -via_rule {{intersection : all} {via_master: default}} 
+
+set_pg_strategy M5M6_mesh -pattern {{name: mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:first_target}}
+
+compile_pg -strategies M5M6_mesh
+create_pg_mesh_pattern low_mesh_pattern -layer {{vertical_layer: M2} {width: 0.096} {pitch:15} {spacing:interleaving} {offset:5} {trim:true}}\
+				-via_rule {{intersection : all} {via_master: default}}
+
+set_pg_strategy M2_low_mesh -pattern {{name:low_mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:outermost_ring}}
+
+compile_pg -strategies M2_low_mesh 
+create_pg_macro_conn_pattern macro_connect_pattern -pin_conn_type scattered_pin -layers {M5 M6} 
+
+set_pg_strategy macro_connect -pattern {{name: macro_connect_pattern} {nets: VSS VDD}} -macros "$macros"
+
+compile_pg -strategies macro_connect
+create_pg_std_cell_conn_pattern std_rail_conn1  -layers M1
+#-rail_width 0.0325
+set_pg_strategy std_rail_1 -pattern {{name : std_rail_conn1} {nets:VDD VSS}} -core \
+					-blockage {{macros_with_keepout : ALU CSRF/MC LU}}
+
+compile_pg -strategies std_rail_1
+check_pg_drc
+check_pg_connectivity
+check_pg_connectivity -check_std_cell_pins none
+check_pg_missing_vias
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {-86.987 168.743} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_show_error_data
+gui_error_browser -show
+gui_set_current_errors -data_name {msrv32_top_missingVia.err} -group {default}
+gui_set_selected_errors -replace [gui_get_errors -data_name {msrv32_top_missingVia.err} -id {0}] -force
+gui_set_selected_errors -replace [gui_get_errors -data_name {msrv32_top_missingVia.err} -id {0 1 2 3 4}] -force
+gui_set_selected_errors -replace [gui_get_errors -data_name {msrv32_top_missingVia.err} -id {0 1 2 3 4}] -force
+gui_zoom -window [gui_get_current_window -view] -full
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.073 180.303}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.053 180.306}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.053 180.306}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.138 180.388}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.140 180.387}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {195.141 180.387}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.987 180.542}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.988 180.542}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.991 180.543}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.992 180.543}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.992 180.543}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.992 180.543}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.992 180.543}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.991 180.544}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.991 180.544}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.991 180.544}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.985 180.562}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.965 180.541}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {194.965 180.541}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {195.053 180.472}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {210.191 179.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {210.191 179.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {210.191 179.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {210.192 179.307}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {210.234 180.139}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {210.237 180.148}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {210.237 180.148}
+win_select_objects -slct_targets global -at {185.961 180.715} -radius 0.0416
+win_select_objects -slct_targets global -at {186.002 179.425} -radius 0.0416
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {197.357 180.507}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {197.358 180.506}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.981 180.577}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.981 180.577}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.981 180.577}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {194.981 180.578}
+gui_zoom -window [gui_get_current_window -view] -full
+change_selection 
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+gui_error_browser -hide
+win_select_objects -slct_targets global -at {215.880 210.689} -radius 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start MoveTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {219.844 225.882} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {218.853 156.193} -scale 0.3303
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+change_selection 
+remove_pg_strategies -all
+remove_pg_patterns -all
+remove_pg_regions -all
+remove_pg_via_master_rules -all
+remove_pg_strategy_via_rules -all
+remove_routes -net_types {power ground} -ring -stripe -macro_pin_connect -lib_cell_pin_connect
+
+connect_pg_net
+create_pg_ring_pattern ring_pattern -horizontal_layer M5 -horizontal_width {2} -horizontal_spacing {1.5} -vertical_layer M6 -vertical_width {2} -vertical_spacing {1.5} -corner_bridge true
+set_pg_strategy core_ring -pattern {{name: ring_pattern} {nets: {VDD VSS}} {offset: {2 2}}} -core -extension {{{side:1} {direction:B } {nets:VDD} {stop:design_boundary_and_generate_pin}}\
+									{{side:2} {direction:L} {nets:VSS} {stop:design_boundary_and_generate_pin}}}
+
+compile_pg -strategies core_ring
+set macros [get_cells -hierarchical -physical_context -filter "is_hard_macro  && !is_physical_only"] 
+
+
+create_pg_ring_pattern P_HM_ring -horizontal_layer M5 -horizontal_width {1} -vertical_layer M6 -vertical_width {1} -corner_bridge false
+set_pg_strategy S_HM_ring_top  -macros $macros  -pattern { {pattern: P_HM_ring} {nets: {VSS VDD}}  {offset: {0.3 0.3}} }
+
+set_pg_strategy_via_rule S_ring_vias -via_rule { \
+	{{{strategies: {S_HM_ring_top }} {layers: {M5}}} {existing: {strap }}{via_master: {default}}} \
+	{{{strategies: {S_HM_ring_top }} {layers: {M6}}} {existing: {strap }}{via_master: {default}}} \
+}
+
+compile_pg -strategies {S_HM_ring_top} -via_rule S_ring_vias
+create_pg_mesh_pattern mesh_pattern -layers {{{horizontal_layer: M5} {width: 0.16} {pitch: 12} {spacing:interleaving} {offset:4}} \
+				{{vertical_layer: M6} {width: 0.26} {pitch:12} {spacing:interleaving} {offset: 4}}} \
+			 -via_rule {{intersection : all} {via_master: default}} 
+
+set_pg_strategy M5M6_mesh -pattern {{name: mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:first_target}}
+
+compile_pg -strategies M5M6_mesh
+
+##################lower mesh connection ##############################
+#pitch25
+create_pg_mesh_pattern low_mesh_pattern -layer {{vertical_layer: M2} {width: 0.096} {pitch:15} {spacing:interleaving} {offset:5} {trim:true}}\
+				-via_rule {{intersection : all} {via_master: default}}
+
+set_pg_strategy M2_low_mesh -pattern {{name:low_mesh_pattern} {nets: VDD VSS}} -core -extension {{stop:outermost_ring}}
+
+compile_pg -strategies M2_low_mesh 
+create_pg_macro_conn_pattern macro_connect_pattern -pin_conn_type scattered_pin -layers {M5 M6} 
+
+set_pg_strategy macro_connect -pattern {{name: macro_connect_pattern} {nets: VSS VDD}} -macros "$macros"
+
+compile_pg -strategies macro_connect
+
+create_pg_std_cell_conn_pattern std_rail_conn1  -layers M1
+#-rail_width 0.0325
+set_pg_strategy std_rail_1 -pattern {{name : std_rail_conn1} {nets:VDD VSS}} -core \
+					-blockage {{macros_with_keepout : ALU CSRF/MC LU}}
+
+compile_pg -strategies std_rail_1
+check_pg_drc
+check_pg_missing_vias
+check_pg_drc -ignore_std_cells
+check_pg_connectivity -check_std_cell_pins none
+check_pg_missing_vias
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showPin -value false
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+win_select_objects -slct_targets global -at {237.018 155.862} -radius 0.3303
+set_fixed_objects [get_selection]
+win_select_objects -slct_targets global -at {187.476 78.246} -radius 0.3303
+set_fixed_objects [get_selection] -unfix
+win_select_objects -slct_targets global -at {197.384 66.687} -radius 0.3303
+set_fixed_objects [get_selection]
+win_select_objects -slct_targets global -at {141.897 29.365} -radius 0.3303
+set_fixed_objects [get_selection]
+win_select_objects -slct_targets global -at {165.678 71.311} -radius 0.3303
+win_select_objects -slct_targets global -at {219.183 146.945} -radius 0.3303
+change_selection 
+gui_zoom -window [gui_get_current_window -view] -full
+check_pg_drc
+check_pg_missing_vias
+check_pg_drc -ignore_std_cells
+check_pg_connectivity -check_std_cell_pins none
+get_lib_cells -filter "function_id==a0.0"
+get_lib_cells -filter "function_id==Ia0.0"
+set_dont_touch [get_lib_cells */TIE*] false
+set_lib_cell_purpose -include optimization [get_lib_cells */TIE*]
+check_netlist
+check_design -checks pre_placement_stage
+place_opt
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {140.066 44.232}
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_zoom -window [gui_get_current_window -view] -full
+check_legality
+report_qor -summary
+report_power
+report_constraints -all_violators
+report_congestion
+check_pg_drc
+check_pg_missing_vias
+check_pg_connectivity
+set CTS_CELLS [get_lib_cells "*/NBUFF*LVT */NBUFF*RVT */INVX*_LVT */INVX*_RVT */CGL* */LSUP* */*DFF*"]
+set_dont_touch $CTS_CELLS false
+set_lib_cell_purpose -exclude cts [get_lib_cells] 
+set_lib_cell_purpose -include cts $CTS_CELLS
+source ../scripts/clock_ndr.tcl
+source ../scripts/cts_include_refs.tcl
+check_design -checks pre_clock_tree_stage
+report_timing
+report_timing -delay_type min
+clock_opt
+report_timing
+report_timing -delay_type min
+check_design -checks pre_route_stage 
+check_pg_drc
+check_pg_missing_vias
+check_pg_connectivity
+save_block -as cts_done
+source ../../ref/tech/saed32nm_ant_1p9m.tcl
+report_app_options route.detail.*antenna*
+route_auto
+route_opt
+route_eco
+check_routes
+report_qor
+report_constraints -all_violators
+report_congestion
+report_utilization 
+check_lvs 
+report_timing -delay_type max
+report_timing -delay_type min 
+
+report_constraints -all_violators
+change_selection [get_pins IRF/reg_file_reg[14][7]/Q]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins {IRF/reg_file_reg[14][7]/Q}]
+change_selection [add_buffer [get_pins -design [current_block] {{IRF/reg_file_reg[14][7]/Q}}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX4_HVT]
+report_constraints -all_violators
+change_selection [get_pins PC/U95/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_cells PC]
+change_selection [get_pins PC/U95/Y]
+change_selection [get_pins PC/U95/Y]
+change_selection [add_buffer [get_pins -design [current_block] {PC/U95/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX4_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/U236/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins IRF/U236/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/U236/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX4_HVT]
+report_constraints -all_violators
+change_selection [add_buffer [get_pins -design [current_block] {IRF/U236/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_cells IRF/eco_cell_1_0]
+gui_clear_selected_errors
+report_constraints -all_violators
+change_selection [get_pins IRF/ZCTSBUF_45712_338/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins IRF/ZCTSBUF_45712_338/Y]
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+change_selection [get_pins IRF/ZCTSBUF_45712_338/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/ZCTSBUF_45712_338/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX4_HVT]
+report_constraints -all_violators
+change_selection [get_cells IRF/eco_cell_1_0]
+size_cell IRF/eco_cell_1_0 -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT
+report_constraints -all_violators
+size_cell IRF/eco_cell_1_0 -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX32_HVT
+report_constraints -all_violators
+change_selection [get_pins IRF/ZCTSBUF_40588_335/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins IRF/ZCTSBUF_40588_335/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/ZCTSBUF_40588_335/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+report_constraints -all_violators
+change_selection [get_pins IRF/ropt_mt_inst_546/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins IRF/ropt_mt_inst_546/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/ropt_mt_inst_546/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins CSRF/HFSBUF_83_118/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins CSRF/HFSBUF_83_118/Y]
+change_selection [add_buffer [get_pins -design [current_block] {CSRF/HFSBUF_83_118/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/eco_cell_0/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins IRF/eco_cell_0/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/eco_cell_0/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/reg_file_reg[17][29]/Q]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins {IRF/reg_file_reg[17][29]/Q}]
+change_selection [add_buffer [get_pins -design [current_block] {{IRF/reg_file_reg[17][29]/Q}}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/reg_file_reg[29][20]/Q]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins {IRF/reg_file_reg[29][20]/Q}]
+change_selection [add_buffer [get_pins -design [current_block] {{IRF/reg_file_reg[29][20]/Q}}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins SU/U14/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins SU/U14/Y]
+change_selection [add_buffer [get_pins -design [current_block] {SU/U14/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins imm_adder/U146/S]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins imm_adder/U146/S]
+change_selection [add_buffer [get_pins -design [current_block] {imm_adder/U146/S}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection 
+change_selection [get_pins IRF/U244/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins IRF/U244/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/U244/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/U220/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins IRF/U220/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/U220/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/ropt_mt_inst_549/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins IRF/ropt_mt_inst_549/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/ropt_mt_inst_549/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins ZCTSBUF_15622_323/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins ZCTSBUF_15622_323/Y]
+change_selection [add_buffer [get_pins -design [current_block] {ZCTSBUF_15622_323/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection 
+report_congestion
+route_auto
+route_opt
+route_eco
+check_routes
+report_qor
+report_constraints -all_violators
+report_congestion
+report_utilization
+check_lvs
+report_constraints -all_violators
+change_selection [get_pins IRF/U387/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins IRF/U387/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/U387/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+change_selection [get_pins eco_cell/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [add_buffer [get_pins -design [current_block] {eco_cell/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [add_buffer [get_pins -design [current_block] {eco_cell/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX32_HVT]
+report_constraints -all_violators
+change_selection [get_cells eco_cell_0]
+gui_clear_selected_errors
+report_constraints -all_violators
+change_selection [get_pins IRF/eco_cell_4_0/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+change_selection [get_pins IRF/eco_cell_4_0/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/eco_cell_4_0/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+change_selection [get_pins IRF/eco_cell_3_0/Y]
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schematic:background_color -value black
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting zoomFitFactor -value 0.0
+gui_set_setting -window [gui_get_current_window -types Schematic -mru] -setting schem_hierarchy:lineColor -value darkorange
+change_selection [get_pins IRF/eco_cell_3_0/Y]
+change_selection [add_buffer [get_pins -design [current_block] {IRF/eco_cell_3_0/Y}] -lib_cell saed32_hvt|saed32_hvt_std/NBUFFX8_HVT]
+report_constraints -all_violators
+gui_clear_selected_errors
+route_auto
+route_opt
+route_eco
+check_routes
+report_qor
+report_constraints -all_violators 
+report_congestion 
+report_utilization
+check_lvs 
+change_selection 
+gui_show_map -window [gui_get_current_window -types Layout -mru] -map {globalCongestionMap} -show {true}
+gui_set_map_option -map {globalCongestionMap} -option {rule_level} -value {hard}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6 M8 M9 MRDL}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6 M9 MRDL}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6 MRDL}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {264.495 175.648}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {265.327 175.815}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {265.327 175.815}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {265.330 175.814}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {265.330 175.814}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {265.413 175.897}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {265.418 175.728}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {264.027 174.098}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {264.029 174.100}
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.984 113.267}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.984 113.268}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.027 113.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.027 113.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.027 113.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.027 113.308}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.029 113.306}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+report_timing -delay_type max
+report_timing -delay_type min
+
+check_pg_drc
+check_pg_missing_vias
+check_pg_connectivity
+report_constraints -all_violators
+save_block -as routing_done_cong
+win_select_objects -slct_targets global -at {176.952 116.730} -radius 0.0104
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.383 113.661}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.386 113.663}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {183.388 113.662}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showRoute -value false
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showCell -value false
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_scroll -window [gui_get_current_window -view] -hrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+win_set_select_class -visible {port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group terminal fill_cell placement_blockage }
+win_set_select_class {port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group placement_blockage }
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.353 113.673}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {182.348 113.574}
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreateRoutingBlkgTool
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M2}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{182.197 113.717} {182.372 113.641}} -scale 0.0013
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{182.196 113.751} {183.874 113.567}} -scale 0.0013
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {183.873 113.566} -scale 0.0013
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+win_select_objects -slct_targets global -at {184.669 110.381} -radius 0.0208
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {184.711 110.360}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {184.710 110.361}
+gui_set_mouse_tool_option -tool SELECT -option {Operation} -value {Replace}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreateViaTool
+gui_set_mouse_tool_option -tool CreateViaTool -option {xPitch} -value {0.120}
+gui_set_mouse_tool_option -tool CreateViaTool -option {yPitch} -value {0.120}
+gui_set_mouse_tool_option -tool CreateViaTool -option {master} -value {VIA12SQ_C}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreateRoutingBlkgTool
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {}
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M2}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{183.862 110.537} {185.550 110.220}} -scale 0.0052
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -add_point {185.550 110.220} -scale 0.0052
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {157.366 35.582}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {157.366 35.582}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {157.366 35.582}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {158.906 36.246}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {158.909 36.243}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {158.670 40.657}
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreatePlcBlkgTool
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -abort
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreateRoutingBlkgTool
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {}
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M1}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{158.012 43.535} {159.676 32.679}} -scale 0.0416
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_zoom -window [gui_get_current_window -view] -full
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {132.428 9.247}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {132.428 9.247}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {132.414 9.299}
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {115.779 138.386}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {115.779 138.386}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {115.779 138.386}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {115.779 138.386}
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_zoom -window [gui_get_current_window -view] -factor 0.5
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreateRoutingBlkgTool
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {}
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M2}
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M2++}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{257.106 189.451} {259.185 188.037}} -scale 0.0832
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_zoom -window [gui_get_current_window -view] -factor 2.0
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -hrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_scroll -window [gui_get_current_window -view] -vrel .2
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -start CreateRoutingBlkgTool
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {}
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M1}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{262.200 180.821} {263.011 177.245}} -scale 0.0208
+gui_set_mouse_tool_option -tool CreateRoutingBlkgTool -option {layers} -value {M3}
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -drag {{263.926 175.560} {264.301 173.647}} -scale 0.0208
+gui_scroll -window [gui_get_current_window -view] -vrel -.2
+gui_zoom -window [gui_get_current_window -view] -full
+gui_show_map -window [gui_get_current_window -types Layout -mru] -map {globalCongestionMap} -show {false}
+gui_show_map -window [gui_get_current_window -types Layout -mru] -map {globalCongestionMap} -show {false}
+route_opt
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showCell -value true
+gui_set_setting -window [gui_get_current_window -types Layout -mru] -setting showRoute -value true
+win_set_select_class -visible {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage block_shielding topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via terminal fill_cell placement_blockage }
+win_set_select_class {cell port bound routing_blockage shaping_blockage pg_region bump_region pseudo_bump pseudo_tsv pin_blockage topology_node topology_edge topology_repeater annotation_shape core_area die_area edit_group shape via placement_blockage }
+gui_mouse_tool -window [gui_get_current_window -types Layout -mru] -reset
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {-46.564 67.370}
+report_constraints -all_violators 
+report_congestion 
+gui_show_map -window [gui_get_current_window -types Layout -mru] -map {globalCongestionMap} -show {true}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6}
+change_selection 
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5}
+gui_set_map_option -map {globalCongestionMap} -option {layers} -value {M1 M2 M3 M4 M5 M6}
+gui_zoom -window [gui_get_current_window -view] -full
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.625 130.446}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.652 130.401}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.652 130.401}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.653 130.400}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.926 130.003}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {182.926 130.003}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {182.948 129.791}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {183.001 129.757}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {183.021 129.728}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {183.024 129.747}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {183.024 129.747}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {182.984 129.736}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {182.984 129.736}
+gui_zoom -window [gui_get_current_window -view] -full
+gui_show_map -window [gui_get_current_window -types Layout -mru] -map {globalCongestionMap} -show {false}
+gui_show_map -window [gui_get_current_window -types Layout -mru] -map {globalCongestionMap} -show {false}
+report_timing -delay_type min 
+report_timing -delay_type max 
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {132.428 31.373}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {133.079 31.423}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {133.079 31.257}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {133.079 31.257}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {133.080 31.256}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {133.082 31.252}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 2 -at_point {133.082 31.252}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {133.084 31.249}
+gui_zoom -window [gui_get_current_window -types Layout -mru] -factor 0.5 -at_point {133.084 31.249}
+gui_zoom -window [gui_get_current_window -view] -full
+gui_zoom -window [gui_get_current_window -view] -full
+win_select_objects -slct_targets global -at {215.649 159.838} -radius 0.3302
+change_selection 
